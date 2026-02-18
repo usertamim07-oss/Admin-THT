@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>THT Admin Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: #0f172a; color: white; overflow-x: hidden; }
+        .page-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #0f172a; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 50; overflow-y: auto; padding-bottom: 50px; }
+        .page-layer.active { transform: translateX(0); }
+        .dash-card { transition: transform 0.1s; }
+        .dash-card:active { transform: scale(0.96); }
+        .input-dark { background: #1e293b; border: 1px solid #334155; color: white; padding: 14px; border-radius: 12px; width: 100%; outline: none; font-size: 14px; }
+        .input-dark:focus { border-color: #10b981; }
+        
+        /* Loading Spinner */
+        .spinner { border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top: 3px solid #10b981; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="fixed inset-0 bg-slate-900 z-[100] flex flex-col items-center justify-center p-6">
+        <div class="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6 border border-emerald-500/30 animate-pulse">
+            <i class="fas fa-shield-alt text-4xl text-emerald-500"></i>
+        </div>
+        <h2 class="text-3xl font-bold mb-8">THT এডমিন</h2>
+        <input type="password" id="admin-pin" placeholder="PIN" class="w-full max-w-xs bg-slate-800 border border-slate-700 text-center text-3xl tracking-[8px] text-white py-4 rounded-xl mb-4 focus:outline-none focus:border-emerald-500 transition-colors">
+        <button onclick="attemptLogin()" class="w-full max-w-xs bg-emerald-600 hover:bg-emerald-500 text-white py-4 rounded-xl font-bold text-lg transition shadow-lg shadow-emerald-900/50">লগইন</button>
+    </div>
+
+    <div id="dashboard" class="hidden min-h-screen p-6">
+        <div class="flex justify-between items-center mb-8 pt-4 border-b border-slate-800 pb-4">
+            <div>
+                <h1 class="text-2xl font-bold">ড্যাশবোর্ড</h1>
+                <p class="text-sm text-gray-400">রমজান ম্যানেজমেন্ট</p>
+            </div>
+            <button onclick="location.reload()" class="bg-slate-800 w-10 h-10 rounded-full text-red-400 hover:bg-slate-700 hover:text-red-300 transition"><i class="fas fa-power-off"></i></button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div onclick="openPage('schedule')" class="dash-card bg-slate-800 p-5 rounded-2xl border border-slate-700 flex flex-col items-center gap-3 aspect-square shadow-lg cursor-pointer hover:border-blue-500">
+                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400"><i class="fas fa-clock text-xl"></i></div>
+                <span class="font-bold text-center text-sm">সময়সূচী<br>আপডেট</span>
+            </div>
+            
+            <div onclick="openPage('ad-control')" class="dash-card bg-slate-800 p-5 rounded-2xl border border-slate-700 flex flex-col items-center gap-3 aspect-square shadow-lg cursor-pointer hover:border-pink-500">
+                <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400"><i class="fas fa-bullhorn text-xl"></i></div>
+                <span class="font-bold text-center text-sm">অ্যাড<br>কন্ট্রোল</span>
+            </div>
+            
+            <div onclick="openContentPage('learning')" class="dash-card bg-slate-800 p-5 rounded-2xl border border-slate-700 flex flex-col items-center gap-3 aspect-square shadow-lg cursor-pointer hover:border-emerald-500">
+                <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400"><i class="fas fa-book-quran text-xl"></i></div>
+                <span class="font-bold text-center text-sm">কুরআন<br>পোস্ট</span>
+            </div>
+
+            <div onclick="openContentPage('namaz_shikkha')" class="dash-card bg-slate-800 p-5 rounded-2xl border border-slate-700 flex flex-col items-center gap-3 aspect-square shadow-lg cursor-pointer hover:border-purple-500">
+                <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400"><i class="fas fa-hands-praying text-xl"></i></div>
+                <span class="font-bold text-center text-sm">নামাজ<br>শিক্ষা</span>
+            </div>
+
+            <div onclick="openPage('settings')" class="dash-card bg-slate-800 p-5 rounded-2xl border border-slate-700 flex flex-col items-center gap-3 shadow-lg cursor-pointer hover:border-red-500 col-span-2">
+                <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center text-red-400"><i class="fas fa-lock text-xl"></i></div>
+                <span class="font-bold text-center text-sm">পিন পরিবর্তন</span>
+            </div>
+        </div>
+        
+        <div class="mt-6 bg-slate-900 rounded-xl p-4 border border-slate-800 text-center">
+            <p class="text-xs text-gray-500">System Ready • v3.1 (Pro)</p>
+        </div>
+    </div>
+
+    <div id="page-schedule" class="page-layer p-6">
+        <div class="flex items-center gap-4 mb-6">
+            <button onclick="closePage()" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700"><i class="fas fa-arrow-left"></i></button>
+            <h2 class="text-xl font-bold">সময়সূচী</h2>
+        </div>
+        
+        <div class="space-y-4">
+            <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl">
+                <p class="text-xs text-gray-400 mb-2 uppercase font-bold">১. বিভাগ সিলেক্ট করুন</p>
+                <select id="sch-district" class="input-dark mb-4 cursor-pointer font-bold" onchange="loadExistingSchedule()">
+                    <option value="" disabled selected>-- সিলেক্ট --</option>
+                    <option value="dhaka">ঢাকা</option>
+                    <option value="chittagong">চট্টগ্রাম</option>
+                    <option value="sylhet">সিলেট</option>
+                    <option value="khulna">খুলনা</option>
+                    <option value="rajshahi">রাজশাহী</option>
+                    <option value="barisal">বরিশাল</option>
+                    <option value="rangpur">রংপুর</option>
+                    <option value="mymensingh">ময়মনসিংহ</option>
+                </select>
+                
+                <p class="text-xs text-gray-400 mb-2 uppercase font-bold">২. তারিখ দিন</p>
+                <input type="date" id="sch-date" class="input-dark font-mono" onchange="loadExistingSchedule()">
+            </div>
+            
+            <div id="sch-loading" class="hidden text-center text-emerald-500 text-sm font-bold">ডাটা লোড হচ্ছে...</div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-blue-900/10 p-4 rounded-2xl border border-blue-500/20">
+                    <label class="text-xs text-blue-400 font-bold block mb-1">সেহরি শেষ</label>
+                    <input type="time" id="sch-sehri" class="bg-transparent text-white font-bold text-2xl w-full outline-none">
+                </div>
+                <div class="bg-orange-900/10 p-4 rounded-2xl border border-orange-500/20">
+                    <label class="text-xs text-orange-400 font-bold block mb-1">ইফতার শুরু</label>
+                    <input type="time" id="sch-iftar" class="bg-transparent text-white font-bold text-2xl w-full outline-none">
+                </div>
+            </div>
+
+            <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 space-y-4">
+                <h3 class="text-sm font-bold text-gray-400 border-b border-slate-700 pb-2">নামাজের সময়</h3>
+                <div class="flex items-center justify-between"><span class="w-16 text-gray-400 text-sm">ফজর</span><input type="time" id="time-fajr" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white outline-none focus:border-emerald-500"></div>
+                <div class="flex items-center justify-between"><span class="w-16 text-gray-400 text-sm">জোহর</span><input type="time" id="time-dhuhr" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white outline-none focus:border-emerald-500"></div>
+                <div class="flex items-center justify-between"><span class="w-16 text-gray-400 text-sm">আসর</span><input type="time" id="time-asr" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white outline-none focus:border-emerald-500"></div>
+                <div class="flex items-center justify-between"><span class="w-16 text-orange-400 text-sm font-bold">মাগরিব</span><input type="time" id="time-maghrib" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white outline-none focus:border-emerald-500"></div>
+                <div class="flex items-center justify-between"><span class="w-16 text-gray-400 text-sm">এশা</span><input type="time" id="time-isha" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white outline-none focus:border-emerald-500"></div>
+            </div>
+
+            <button onclick="saveSchedule()" class="w-full bg-emerald-600 py-4 rounded-xl font-bold shadow-lg shadow-emerald-900/50 hover:bg-emerald-500 transition active:scale-95">সেভ করুন</button>
+            <div class="h-10"></div>
+        </div>
+    </div>
+
+    <div id="page-ad-control" class="page-layer p-6">
+         <div class="flex items-center gap-4 mb-6">
+            <button onclick="closePage()" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700"><i class="fas fa-arrow-left"></i></button>
+            <h2 class="text-xl font-bold">অ্যাড কন্ট্রোল</h2>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-5">
+            <div class="bg-pink-900/20 p-4 rounded-xl border border-pink-500/20 text-xs text-pink-300">
+                <i class="fas fa-info-circle mr-1"></i> নোট: ইমেজ লিংক ফাঁকা রাখলে অ্যাপে অ্যাড দেখাবে না।
+            </div>
+            <div class="relative">
+                <div id="ad-loading" class="absolute right-0 top-0 text-xs text-emerald-500 hidden">লোড হচ্ছে...</div>
+                <label class="block text-gray-400 mb-2 text-sm font-bold">ইমেজ লিংক (Direct Image URL)</label>
+                <input type="text" id="ad-img-url" placeholder="https://..." class="input-dark">
+            </div>
+            <div>
+                <label class="block text-gray-400 mb-2 text-sm font-bold">ক্লিক লিংক (Target URL)</label>
+                <input type="text" id="ad-click-url" placeholder="https://..." class="input-dark">
+            </div>
+            <div class="flex gap-3">
+                <button onclick="clearAdSettings()" class="flex-1 bg-slate-700 py-3 rounded-xl font-bold text-sm hover:bg-slate-600">ডিলিট / ক্লিয়ার</button>
+                <button onclick="saveAdSettings()" class="flex-[2] bg-pink-600 py-3 rounded-xl font-bold shadow-lg hover:bg-pink-500">আপডেট করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-content" class="page-layer p-6">
+        <div class="flex items-center gap-4 mb-6">
+            <button onclick="closePage()" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700"><i class="fas fa-arrow-left"></i></button>
+            <h2 id="content-page-title" class="text-xl font-bold">পোস্ট ম্যানেজমেন্ট</h2>
+        </div>
+
+        <div id="content-list-view">
+            <button onclick="showContentForm()" class="w-full bg-slate-800 border-2 border-dashed border-slate-600 py-4 rounded-xl font-bold text-emerald-500 hover:border-emerald-500 hover:bg-slate-700 mb-6 transition">
+                <i class="fas fa-plus-circle mr-2"></i> নতুন পোস্ট করুন
+            </button>
+            <div id="content-list-container" class="space-y-3">
+                <div class="text-center text-gray-500 mt-10">লোড হচ্ছে...</div>
+            </div>
+        </div>
+
+        <div id="content-form-view" class="hidden">
+            <h3 class="text-sm font-bold text-gray-400 mb-4 uppercase">পোস্ট এডিটর</h3>
+            <input type="hidden" id="edit-doc-id"> <input type="text" id="content-title" placeholder="শিরোনাম" class="input-dark mb-3">
+            <textarea id="content-body" rows="10" placeholder="বিস্তারিত লিখুন..." class="input-dark mb-4 font-mono text-sm"></textarea>
+            
+            <div class="flex gap-3">
+                <button onclick="hideContentForm()" class="flex-1 bg-slate-700 py-3 rounded-xl font-bold">বাতিল</button>
+                <button onclick="saveContentPost()" class="flex-[2] bg-emerald-600 py-3 rounded-xl font-bold shadow-lg">সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-settings" class="page-layer p-6">
+        <div class="flex items-center gap-4 mb-6">
+            <button onclick="closePage()" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center"><i class="fas fa-arrow-left"></i></button>
+            <h2 class="text-xl font-bold">সেটিংস</h2>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700">
+            <label class="block text-gray-400 mb-3 text-sm font-bold">নতুন পিন সেট করুন</label>
+            <input type="number" id="new-pin" placeholder="####" class="input-dark text-center text-3xl tracking-widest font-mono">
+            <button onclick="updatePin()" class="w-full bg-red-600 mt-6 py-3 rounded-xl font-bold shadow-lg hover:bg-red-500">পিন পরিবর্তন করুন</button>
+        </div>
+    </div>
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, getDocs, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyApBDj7BzjXbWl39OgHv0tkUn5RlMEteP4",
+            authDomain: "game-896c7.firebaseapp.com",
+            databaseURL: "https://game-896c7-default-rtdb.firebaseio.com",
+            projectId: "game-896c7",
+            storageBucket: "game-896c7.firebasestorage.app",
+            messagingSenderId: "311665705169",
+            appId: "1:311665705169:web:c1d77af8d2d13f4b1185f0",
+            measurementId: "G-FC441PD8BZ"
+        };
+        const db = getFirestore(initializeApp(firebaseConfig));
+
+        // GLOBAL VARIABLES
+        let activeCollection = ""; 
+
+        // NAVIGATION & DATA LOADING
+        window.openPage = function(id) {
+            document.getElementById('page-'+id).classList.add('active');
+            
+            // Schedule specific
+            if(id === 'schedule') {
+                document.getElementById('sch-date').valueAsDate = new Date();
+                loadExistingSchedule();
+            }
+            
+            // NEW: Load existing Ads when opening Ad Page
+            if(id === 'ad-control') {
+                loadAdSettings();
+            }
+        }
+        window.closePage = () => document.querySelectorAll('.page-layer').forEach(e => e.classList.remove('active'));
+
+        // LOGIN WITH WELCOME MESSAGE
+        let currentPin = "1234";
+        async function loadPin() {
+            try {
+                const s = await getDoc(doc(db, "settings", "admin"));
+                if(s.exists() && s.data().pin) currentPin = s.data().pin;
+            } catch(e) {}
+        }
+        loadPin();
+
+        window.attemptLogin = function() {
+            if(document.getElementById('admin-pin').value === currentPin) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                
+                // NEW: Beautiful Welcome Toast
+                Toastify({
+                    text: "স্বাগতম এডমিন প্যানেলে!",
+                    duration: 3000,
+                    gravity: "top", 
+                    position: "center", 
+                    stopOnFocus: true, 
+                    style: {
+                        background: "linear-gradient(to right, #10b981, #059669)",
+                        borderRadius: "10px",
+                        boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.5)"
+                    },
+                }).showToast();
+                
+            } else {
+                Toastify({ text: "ভুল পিন!", backgroundColor: "#ef4444" }).showToast();
+            }
+        }
+        
+        window.updatePin = async function() {
+            const newP = document.getElementById('new-pin').value;
+            if(newP.length < 4) return alert("কমপক্ষে ৪ সংখ্যার পিন দিন");
+            await setDoc(doc(db, "settings", "admin"), { pin: newP });
+            currentPin = newP;
+            Toastify({ text: "পিন আপডেট হয়েছে!", backgroundColor: "#10b981" }).showToast();
+        }
+
+        // --- SCHEDULE LOGIC ---
+        function convertTime12to24(time12h) {
+            if (!time12h) return "";
+            const [time, modifier] = time12h.split(' ');
+            let [hours, minutes] = time.split(':');
+            if (hours === '12') hours = '00';
+            if (modifier === 'PM') hours = parseInt(hours, 10) + 12;
+            return `${hours}:${minutes}`;
+        }
+
+        window.loadExistingSchedule = async function() {
+            const district = document.getElementById('sch-district').value;
+            const date = document.getElementById('sch-date').value;
+            
+            document.querySelectorAll('#page-schedule input[type="time"]').forEach(i => i.value = '');
+
+            if(!district || !date) return;
+            document.getElementById('sch-loading').classList.remove('hidden');
+
+            try {
+                const docSnap = await getDoc(doc(db, "districts", district));
+                if(docSnap.exists()) {
+                    const days = docSnap.data().days || [];
+                    const todayData = days.find(d => d.date === date);
+                    if(todayData) {
+                        document.getElementById('sch-sehri').value = convertTime12to24(todayData.sehriEnd);
+                        document.getElementById('sch-iftar').value = convertTime12to24(todayData.iftarTime);
+                        document.getElementById('time-fajr').value = convertTime12to24(todayData.fajr);
+                        document.getElementById('time-dhuhr').value = convertTime12to24(todayData.dhuhr);
+                        document.getElementById('time-asr').value = convertTime12to24(todayData.asr);
+                        document.getElementById('time-maghrib').value = convertTime12to24(todayData.maghrib);
+                        document.getElementById('time-isha').value = convertTime12to24(todayData.isha);
+                        Toastify({ text: "ডাটা লোড হয়েছে", backgroundColor: "#3b82f6", duration: 1000 }).showToast();
+                    }
+                }
+            } catch(e) { console.log(e); }
+            document.getElementById('sch-loading').classList.add('hidden');
+        }
+
+        window.saveSchedule = async function() {
+            const district = document.getElementById('sch-district').value;
+            const date = document.getElementById('sch-date').value;
+            const sehri = document.getElementById('sch-sehri').value;
+            const iftar = document.getElementById('sch-iftar').value;
+            
+            if(!district || !date || !sehri || !iftar) {
+                return Toastify({ text: "সব ঘর পূরণ করুন!", backgroundColor: "#ef4444" }).showToast();
+            }
+
+            const formatTime = (t) => {
+                if(!t) return "--:--";
+                let [h, m] = t.split(':');
+                h = parseInt(h);
+                let ampm = h >= 12 ? 'PM' : 'AM';
+                h = h % 12 || 12;
+                m = m.length < 2 ? '0'+m : m; 
+                return `${h < 10 ? '0'+h : h}:${m} ${ampm}`;
+            };
+
+            const newData = {
+                date: date,
+                sehriEnd: formatTime(sehri),
+                iftarTime: formatTime(iftar),
+                fajr: formatTime(document.getElementById('time-fajr').value),
+                dhuhr: formatTime(document.getElementById('time-dhuhr').value),
+                asr: formatTime(document.getElementById('time-asr').value),
+                maghrib: formatTime(document.getElementById('time-maghrib').value),
+                isha: formatTime(document.getElementById('time-isha').value)
+            };
+
+            try {
+                const districtRef = doc(db, "districts", district);
+                const docSnap = await getDoc(districtRef);
+                let daysArray = docSnap.exists() ? (docSnap.data().days || []).filter(d => d.date !== date) : [];
+                daysArray.push(newData);
+                await setDoc(districtRef, { districtName: district, days: daysArray }, { merge: true });
+                Toastify({ text: "আপডেট সফল হয়েছে!", backgroundColor: "#10b981", duration: 3000 }).showToast();
+            } catch(e) { alert("Error: " + e.message); }
+        }
+
+        // --- AD CONTROL (NEW LOGIC) ---
+        
+        // NEW: Function to load existing ads
+        window.loadAdSettings = async function() {
+            document.getElementById('ad-loading').classList.remove('hidden');
+            try {
+                const docSnap = await getDoc(doc(db, "settings", "ads"));
+                if(docSnap.exists()) {
+                    const data = docSnap.data();
+                    document.getElementById('ad-img-url').value = data.image || "";
+                    document.getElementById('ad-click-url').value = data.link || "";
+                } else {
+                    document.getElementById('ad-img-url').value = "";
+                    document.getElementById('ad-click-url').value = "";
+                }
+            } catch(e) { console.error("Error loading ads:", e); }
+            document.getElementById('ad-loading').classList.add('hidden');
+        }
+
+        window.saveAdSettings = async function() {
+            const img = document.getElementById('ad-img-url').value;
+            const link = document.getElementById('ad-click-url').value;
+            await setDoc(doc(db, "settings", "ads"), { image: img, link: link });
+            Toastify({ text: "অ্যাড চালু হয়েছে!", backgroundColor: "#ec4899" }).showToast();
+        }
+        
+        window.clearAdSettings = async function() {
+            // Clear Inputs immediately
+            document.getElementById('ad-img-url').value = "";
+            document.getElementById('ad-click-url').value = "";
+            // Clear Database
+            await setDoc(doc(db, "settings", "ads"), { image: "", link: "" });
+            Toastify({ text: "অ্যাড মুছে ফেলা হয়েছে!", backgroundColor: "#64748b" }).showToast();
+        }
+
+        // --- CONTENT MANAGEMENT ---
+        window.openContentPage = function(collName) {
+            activeCollection = collName;
+            document.getElementById('page-content').classList.add('active');
+            document.getElementById('content-page-title').innerText = collName === 'learning' ? 'কুরআন পোস্ট' : 'নামাজ শিক্ষা';
+            document.getElementById('content-list-view').classList.remove('hidden');
+            document.getElementById('content-form-view').classList.add('hidden');
+            loadContentList();
+        }
+
+        window.loadContentList = async function() {
+            const container = document.getElementById('content-list-container');
+            container.innerHTML = '<div class="text-center text-gray-500 mt-10"><div class="spinner mx-auto mb-2"></div>লোড হচ্ছে...</div>';
+            try {
+                const snapshot = await getDocs(collection(db, activeCollection));
+                let html = "";
+                if(snapshot.empty) {
+                    html = '<div class="text-center text-gray-500 mt-10">কোন পোস্ট নেই</div>';
+                } else {
+                    snapshot.forEach(d => {
+                        const data = d.data();
+                        // Creating safer strings for onClick
+                        const safeTitle = (data.title || "").replace(/'/g, "\\'");
+                        const safeBody = (data.body || "").replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, '&quot;');
+                        
+                        html += `
+                        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-start gap-3">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-white text-lg">${data.title}</h4>
+                                <p class="text-gray-400 text-xs mt-1 line-clamp-1">${data.body}</p>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <button onclick="editPost('${d.id}', '${safeTitle}', \`${safeBody}\`)" class="bg-blue-600/20 text-blue-400 p-2 rounded hover:bg-blue-600 hover:text-white transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deletePost('${d.id}')" class="bg-red-600/20 text-red-400 p-2 rounded hover:bg-red-600 hover:text-white transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                    });
+                }
+                container.innerHTML = html;
+            } catch(e) { console.log(e); }
+        }
+
+        window.showContentForm = function() {
+            document.getElementById('content-list-view').classList.add('hidden');
+            document.getElementById('content-form-view').classList.remove('hidden');
+            document.getElementById('edit-doc-id').value = "";
+            document.getElementById('content-title').value = "";
+            document.getElementById('content-body').value = "";
+        }
+
+        window.hideContentForm = function() {
+            document.getElementById('content-list-view').classList.remove('hidden');
+            document.getElementById('content-form-view').classList.add('hidden');
+        }
+
+        window.editPost = function(id, title, body) {
+            document.getElementById('content-list-view').classList.add('hidden');
+            document.getElementById('content-form-view').classList.remove('hidden');
+            document.getElementById('edit-doc-id').value = id;
+            document.getElementById('content-title').value = title;
+            document.getElementById('content-body').value = body;
+        }
+
+        window.deletePost = async function(id) {
+            if(!confirm("আপনি কি নিশ্চিত এই পোস্টটি ডিলিট করতে চান?")) return;
+            try {
+                await deleteDoc(doc(db, activeCollection, id));
+                Toastify({ text: "পোস্ট ডিলিট হয়েছে!", backgroundColor: "#ef4444" }).showToast();
+                loadContentList();
+            } catch(e) { alert(e.message); }
+        }
+
+        window.saveContentPost = async function() {
+            const id = document.getElementById('edit-doc-id').value;
+            const title = document.getElementById('content-title').value;
+            const body = document.getElementById('content-body').value;
+
+            if(!title || !body) return Toastify({ text: "সব তথ্য দিন!", backgroundColor: "#ef4444" }).showToast();
+
+            try {
+                if(id) {
+                    await updateDoc(doc(db, activeCollection, id), { title, body, date: new Date().toISOString() });
+                    Toastify({ text: "আপডেট সফল হয়েছে!", backgroundColor: "#10b981" }).showToast();
+                } else {
+                    await addDoc(collection(db, activeCollection), { title, body, date: new Date().toISOString() });
+                    Toastify({ text: "নতুন পোস্ট পাবলিশ হয়েছে!", backgroundColor: "#10b981" }).showToast();
+                }
+                hideContentForm();
+                loadContentList();
+            } catch(e) { alert(e.message); }
+        }
+    </script>
+</body>
+</html>
